@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .list {
+            list-style: none;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .list li {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .list li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .list li.completed {
+            opacity: 0.8;
+            background: #f0f0f0;
+            border-left-color: #28a745;
+        }
+
+        .list li.completed .task-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .list li.completed .checkbox {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .task-text {
+            font-size: 16px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%);
+            padding: 8px 15px;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+            margin-left: 10px;
+            min-width: 90px;
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, #ee5253 0%, #ff6b6b 100%);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 30px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #e0e0e0;
+            justify-content: center !important;
+            cursor: default !important;
+        }
+
+        .empty-message:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .stats {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #666;
+            font-size: 14px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .stats span {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stats-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%);
+            padding: 8px 15px;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .clear-btn:hover {
+            background: linear-gradient(135deg, #ee5253 0%, #ff6b6b 100%);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            80% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .list li {
+            animation: slideIn 0.3s ease;
+        }
+
+        .fade-out {
+            animation: fadeOut 0.3s ease forwards !important;
+        }
+
+        .task-count {
+            display: flex;
+            gap: 15px;
+        }
+
+        .task-count span {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 12px;
+            text-transform: none;
+            box-shadow: none;
+        }
+
+        .filter-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #999;
+            margin-left: 10px;
+            display: block;
+        }
+
+        .list li.completed .timestamp {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>📝</span> 
+            Todo List
+        </h1>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                placeholder="✍️ Yangi vazifa yozing..." 
+                class="form-control" 
+                id="todoInput"
+                autofocus
+            >
+            <button onclick="addTask()">
+                <span>➕</span> Qo'shish
+            </button>
+        </div>
+
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterTasks('all')">Hammasi</button>
+            <button class="filter-btn" onclick="filterTasks('active')">Faol</button>
+            <button class="filter-btn" onclick="filterTasks('completed')">Bajarilgan</button>
+        </div>
+
+        <ul class="list" id="todoList">
+            <li class="empty-message">
+                ✨ Hozircha vazifalar yo'q
+                <br>
+                <small>Yangi vazifa qo'shish uchun yuqoridagi maydonga yozing</small>
+            </li>
+        </ul>
+        
+        <div class="stats">
+            <div class="task-count">
+                <span id="totalCount">0</span> ta vazifa
+                <span id="completedCount" style="color: #28a745;">0</span> ta bajarilgan
+            </div>
+            <div class="stats-buttons">
+                <button class="clear-btn" onclick="clearCompleted()" id="clearCompletedBtn">
+                    🗑️ Tozalash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let currentFilter = 'all';
+
+        // Sahifa yuklanganda localStorage dan ma'lumotlarni o'qish
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTasks();
+            updateUI();
+        });
+
+        function addTask() {
+            let input = document.querySelector(".form-control");
+            let taskText = input.value.trim();
+            
+            if (taskText) {
+                let task = {
+                    id: Date.now(),
+                    text: taskText,
+                    completed: false,
+                    timestamp: new Date().toLocaleString('uz-UZ', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        day: '2-digit',
+                        month: '2-digit'
+                    })
+                };
+                
+                tasks.push(task);
+                saveTasks();
+                updateUI();
+                
+                input.value = "";
+                input.focus();
+                
+                console.log(`✅ Yangi vazifa qo'shildi: ${taskText}`);
+            } else {
+                alert("❌ Iltimos, vazifa matnini yozing!");
+                input.focus();
+            }
+        }
+
+        function toggleTask(id) {
+            let task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                updateUI();
+                
+                console.log(task.completed ? "✅ Vazifa bajarildi" : "🔄 Vazifa qayta tiklandi");
+            }
+        }
+
+        function deleteTask(id) {
+            let taskElement = document.querySelector(`[data-id="${id}"]`);
+            if (taskElement) {
+                taskElement.classList.add('fade-out');
+                setTimeout(() => {
+                    tasks = tasks.filter(t => t.id !== id);
+                    saveTasks();
+                    updateUI();
+                    console.log("🗑️ Vazifa o'chirildi");
+                }, 300);
+            } else {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                updateUI();
+            }
+        }
+
+        function clearCompleted() {
+            let completedTasks = tasks.filter(t => t.completed);
+            if (completedTasks.length > 0) {
+                if (confirm(`${completedTasks.length} ta bajarilgan vazifani o'chirishni xohlaysizmi?`)) {
+                    tasks = tasks.filter(t => !t.completed);
+                    saveTasks();
+                    updateUI();
+                    console.log("🧹 Bajarilgan vazifalar tozalandi");
+                }
+            } else {
+                alert("Bajarilgan vazifalar mavjud emas!");
+            }
+        }
+
+        function filterTasks(filter) {
+            currentFilter = filter;
+            
+            // Filter tugmalarini yangilash
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (filter === 'all') {
+                event.target.classList.add('active');
+            } else if (filter === 'active') {
+                event.target.classList.add('active');
+            } else if (filter === 'completed') {
+                event.target.classList.add('active');
+            }
+            
+            updateUI();
+            console.log(`🔍 Filter: ${filter}`);
+        }
+
+        function getFilteredTasks() {
+            switch(currentFilter) {
+                case 'active':
+                    return tasks.filter(t => !t.completed);
+                case 'completed':
+                    return tasks.filter(t => t.completed);
+                default:
+                    return tasks;
+            }
+        }
+
+        function updateUI() {
+            let list = document.querySelector(".list");
+            let filteredTasks = getFilteredTasks();
+            
+            if (filteredTasks.length === 0) {
+                let emptyMessage = currentFilter === 'all' ? 
+                    '✨ Hozircha vazifalar yo\'q' :
+                    currentFilter === 'active' ?
+                    '🎯 Faol vazifalar mavjud emas' :
+                    '✅ Bajarilgan vazifalar mavjud emas';
+                    
+                list.innerHTML = `<li class="empty-message">${emptyMessage}</li>`;
+            } else {
+                list.innerHTML = filteredTasks.map(task => `
+                    <li data-id="${task.id}" class="${task.completed ? 'completed' : ''}">
+                        <div class="task-content" onclick="toggleTask(${task.id})">
+                            <span class="checkbox">${task.completed ? '✓' : ''}</span>
+                            <span class="task-text">${escapeHtml(task.text)}</span>
+                            <small class="timestamp">${task.timestamp}</small>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">
+                            🗑️ O'chirish
+                        </button>
+                    </li>
+                `).join('');
+            }
+            
+            updateStats();
+        }
+
+        function escapeHtml(text) {
+            let div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStats() {
+            let totalCount = document.getElementById("totalCount");
+            let completedCount = document.getElementById("completedCount");
+            
+            totalCount.textContent = tasks.length;
+            completedCount.textContent = tasks.filter(t => t.completed).length;
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+            let savedTasks = localStorage.getItem('tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+        }
+
+        // Enter tugmasi bilan qo'shish
+        document.querySelector(".form-control").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                addTask();
+            }
+        });
+
+        // Ctrl+Z bilan oxirgi vazifani qaytarish
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'z') {
+                event.preventDefault();
+                // Oxirgi o'chirilgan vazifani qaytarish logikasi
+                console.log("↩️ Qaytarish funksiyasi (tez orada)");
+            }
+        });
+
+        // Delete tugmasi bilan oxirgi elementni o'chirish
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Delete" && !event.ctrlKey && !event.altKey) {
+                let activeTasks = tasks.filter(t => !t.completed);
+                if (activeTasks.length > 0) {
+                    let lastActiveTask = activeTasks[activeTasks.length - 1];
+                    deleteTask(lastActiveTask.id);
+                }
+            }
+        });
+
+        // Esc tugmasi bilan inputni tozalash
+        document.querySelector(".form-control").addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                this.value = "";
+                console.log("🧹 Input tozalandi");
+            }
+        });
+
+        // Inputga fokus berish uchun
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'f') {
+                event.preventDefault();
+                document.querySelector(".form-control").focus();
+            }
+        });
+
+        // Boshlang'ich ma'lumotlarni yuklash
+        loadTasks();
+        updateUI();
+
+        // Konsolga yordamchi ma'lumot chiqarish
+        console.log(`
+🚀 Todo List ishga tushdi!
+Qisqa tugmalar:
+• Enter - Vazifa qo'shish
+• Delete - Oxirgi vazifani o'chirish
+• Ctrl+F - Inputga fokus
+• Esc - Inputni tozalash
+        `);
+    </script>
+</body>
+</html>
